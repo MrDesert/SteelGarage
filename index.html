@@ -138,6 +138,16 @@ canvas{display:block;position:absolute;inset:0;}
   #random-settings{padding:12px;}
 }
 
+.garage-layout{display:flex;gap:16px;align-items:flex-start;}
+.garage-col{flex:1;min-width:0;}
+.garage-center{flex:0 0 auto;}
+.garage-center .sticky{position:sticky;top:0;}
+@media(max-width:900px){
+  .garage-layout{flex-direction:column;align-items:stretch;}
+  .garage-center{order:-1;margin:0 auto;}
+}
+
+
 ::-webkit-scrollbar{width:8px;height:8px;}
 ::-webkit-scrollbar-thumb{background:#2a3646;border-radius:4px;}
 ::-webkit-scrollbar-track{background:transparent;}
@@ -394,7 +404,7 @@ const BOT_NAMES=['Vlad_89','ShadowFox','xX_Kirill_Xx','Серый_Волк','Nov
 'Антон_Снайпер','Raven_07','NeoVlad','Стилет','Kaban_666','Молот_Богов','Sasha_Rush',
 'Лисий_Хвост','IronMike','Пыльный_Дьявол','TurboSlav','Krot_77','Vortex_One','Барс',
 'Stalker_2k','Дикий_Артём','PhantomX','Kolya_Boss','Бетон','NightOwl','Спартак_88','Zubr',
-'Титан_Б','QuickScope','Захар_Пуля','Lynx_RU','Гром_99','Silent_Wolf','Марат_К','RedFang'];
+'Титан_Б','QuickScope','Захар_Пуля','Lynx_RU','Гром_99','Silent_Wolf','Марат_К','RedFang', 'AlexNem', 'MrFox'];
 
 const MODES={
  dm:  {name:'DEATHMATCH',  team:false, desc:'Каждый сам за себя'},
@@ -580,6 +590,7 @@ window.addEventListener('keydown',e=>{
   if(e.code==='Tab'&&M&&!M.over){ e.preventDefault(); showScoreboard(true); }
   if(e.code==='Escape'&&M&&!M.over){ e.preventDefault(); togglePause(); }
   if(e.code==='KeyR'&&M&&!M.over){ const p=playerEnt(); if(p) tryReload(p); }
+  if(e.code==='Delete'&&M&&!M.over){ const p=playerEnt(); if(p&&p.alive) p.selfDestructT=p.selfDestructT>0?0:5; }
 });
 window.addEventListener('keyup',e=>{
   keys[e.code]=false;
@@ -673,6 +684,7 @@ function makeEntity(opts){
     camoId: opts.loadout ? opts.loadout.camo : 'none',
     buffDmg: 0,
     buffArmor: 0,
+    selfDestructT: 0,
   };
 }
 
@@ -733,6 +745,7 @@ function startMatch(mapId,modeId){
     loadout: profile.equipped
   });
   M.entities.push(player);
+  resolveCollision(player);
 
   const teamCount=[1,0];
   for(let i=0;i<numBots;i++){
@@ -770,6 +783,7 @@ function startMatch(mapId,modeId){
       }
     });
     M.entities.push(bot);
+    resolveCollision(bot);
   }
 
   if(mode==='ctf'){
@@ -999,6 +1013,10 @@ function updateEntityCommon(e,dt){
     return;
   }
   if(e.spawnProtect>0) e.spawnProtect-=dt;
+  if(e.selfDestructT>0){
+    e.selfDestructT-=dt;
+    if(e.selfDestructT<=0){ e.selfDestructT=0; killEntity(e,null); return; }
+  }
   if(e.regen>0 && e.hp<e.maxHp && M.t-e.lastHitAt>3) e.hp=Math.min(e.maxHp,e.hp+e.regen*dt);
 
   if(e.cool>0) e.cool-=dt;
@@ -1024,11 +1042,39 @@ function updateEntityCommon(e,dt){
     if(!collides(bx,ny,e.r)) by=ny;
     e.x=clamp(bx,e.r,M.map.w-e.r);
     e.y=clamp(by,e.r,M.map.h-e.r);
+    resolveCollision(e);
   }
 }
 function collides(x,y,r){
   for(const w of M.map.walls) if(circleRect(x,y,r,w)) return true;
   return false;
+}
+
+function resolveCollision(e){
+  for(let iter=0;iter<4;iter++){
+    let pushed=false;
+    for(const w of M.map.walls){
+      if(circleRect(e.x,e.y,e.r,w)){
+        const cx=clamp(e.x,w.x,w.x+w.w), cy=clamp(e.y,w.y,w.y+w.h);
+        const dx=e.x-cx, dy=e.y-cy;
+        const d=Math.hypot(dx,dy);
+        if(d>0.001){
+          const overlap=e.r-d;
+          e.x+=(dx/d)*overlap; e.y+=(dy/d)*overlap;
+        } else {
+          // центр внутри прямоугольника — выталкиваем к ближайшей грани
+          const left=e.x-w.x, right=(w.x+w.w)-e.x, top=e.y-w.y, bottom=(w.y+w.h)-e.y;
+          const min=Math.min(left,right,top,bottom);
+          if(min===left) e.x=w.x-e.r;
+          else if(min===right) e.x=w.x+w.w+e.r;
+          else if(min===top) e.y=w.y-e.r;
+          else e.y=w.y+w.h+e.r;
+        }
+        pushed=true;
+      }
+    }
+    if(!pushed) break;
+  }
 }
 
 /* ---------- Стрельба ---------- */
@@ -1168,6 +1214,7 @@ function killEntity(t,ownerId){
   t.vx=0;t.vy=0;
   t.burstLeft=0; t.reloadT=0;
   t.buffDmg=0; t.buffArmor=0;
+  t.selfDestructT=0;
 
   if(t.carrying!==null && t.carrying!==undefined){
     const f=M.flags[t.carrying];
@@ -1282,6 +1329,7 @@ function respawnEntity(e){
     e.x=best[0]+rand(-30,30);
     e.y=best[1]+rand(-30,30);
   }
+  resolveCollision(e);
   if(e.isPlayer){ cam.x=e.x; cam.y=e.y; }
   cam.zoom=baseZoom;
   e.angle=M.teamMode?(e.team===0?0:Math.PI):rand(0,TAU);
@@ -1477,7 +1525,11 @@ function updateBot(e,dt){
   } else {
     let goalX=null,goalY=null;
 
-    if(b.state==='hunt'&&M.t-b.lastSeenAt<8){
+    // Активный маневр объезда: идём в обход препятствия
+    if(b.detour&&b.detour.t>0){ b.detour.t-=dt; goalX=b.detour.x; goalY=b.detour.y; }
+    else b.detour=null;
+
+    if(goalX===null&&b.state==='hunt'&&M.t-b.lastSeenAt<8){
       goalX=b.lastSeenX; goalY=b.lastSeenY;
       if(dist(e.x,e.y,goalX,goalY)<70) b.state='roam';
     }
@@ -1532,19 +1584,24 @@ function updateBot(e,dt){
       const a=Math.atan2(goalY-e.y,goalX-e.x);
       desiredAngle=a;
 
+      // Проверяем путь коротким и длинным лучом
+      const checkDist=130;
+      const ray=ang=>hasLOS(e.x,e.y,e.x+Math.cos(ang)*checkDist,e.y+Math.sin(ang)*checkDist)
+                  &&hasLOS(e.x,e.y,e.x+Math.cos(ang)*60,e.y+Math.sin(ang)*60);
+
       let clearA=a;
-      const checkDist=90;
-      const clearPath=hasLOS(e.x,e.y,e.x+Math.cos(a)*checkDist,e.y+Math.sin(a)*checkDist);
-      if(!clearPath){
+      if(!ray(a)){
+        // Веер: пробуем направления, самые близкие к нужному
+        const offs=[0.25,0.5,0.8,1.1,1.45,1.8];
         let found=false;
-        for(let off=0.4;off<=2.2;off+=0.3){
+        for(const off of offs){
           for(const sgn of [1,-1]){
             const testA=a+off*sgn;
-            if(hasLOS(e.x,e.y,e.x+Math.cos(testA)*checkDist,e.y+Math.sin(testA)*checkDist)){ clearA=testA; found=true; break; }
+            if(ray(testA)){ clearA=testA; found=true; break; }
           }
           if(found) break;
         }
-        if(!found) clearA=a+Math.PI/2;
+        if(!found) clearA=a+Math.PI/2*(b.strafeDir||1);
       }
 
       wantMoveX=Math.cos(clearA);
@@ -1553,13 +1610,16 @@ function updateBot(e,dt){
       const moved=dist(e.x,e.y,b.lastX||e.x,b.lastY||e.y);
       if(moved<0.5){
         b.stuckTimer+=dt;
-        if(b.stuckTimer>0.5){
-          b.roamX=e.x+rand(-200,200);
-          b.roamY=e.y+rand(-200,200);
-          b.roamT=rand(2,4);
+        if(b.stuckTimer>0.7){
+          // Строим объезд: точка вбок от курса, чередуем сторону
+          b.stuckCount=(b.stuckCount||0)+1;
+          const pa=a+Math.PI/2*(b.stuckCount%2===0?1:-1);
+          b.detour={x:clamp(e.x+Math.cos(pa)*170,30,M.map.w-30),
+                    y:clamp(e.y+Math.sin(pa)*170,30,M.map.h-30),
+                    t:1.4};
           b.stuckTimer=0;
         }
-      } else b.stuckTimer=0;
+      } else { b.stuckTimer=0; b.stuckCount=0; }
       b.lastX=e.x; b.lastY=e.y;
     }
   }
@@ -2082,6 +2142,14 @@ function drawHUD(p){
     ctx.fillText(`Возрождение через ${Math.ceil(p.respawnT)}`, W/2, H/2+28);
   }
 
+    // Самоуничтожение
+  if(p.alive&&p.selfDestructT>0){
+    ctx.textAlign='center';
+    ctx.font='bold 16px system-ui';
+    ctx.fillStyle='#ff5c5c';
+    ctx.fillText(`САМОУНИЧТОЖЕНИЕ ЧЕРЕЗ ${p.selfDestructT.toFixed(1)} — DELETE ещё раз для отмены`,W/2,H/2+90);
+  }
+
   // Перезарядка
   if(p.reloadT>0){
     const rw=Math.min(200,W*0.3), rx=W-pad-rw, ry=H-pad-70;
@@ -2456,15 +2524,12 @@ function drawCharPreview(c,angle){
 }
 
 /* ---------- Гараж и магазин ---------- */
-function renderArmory(){
-  document.getElementById('credits').textContent=profile.credits;
-
-  let html=`<canvas id="char-preview" width="280" height="280"></canvas>
-    <div id="char-hint">Потяните мышкой или пальцем, чтобы повернуть бойца — видно броню, шлем, камуфляж и аксессуар</div>`;
-  for(const slot of SLOTS){
+function slotBlocksHtml(slots){
+  let s='';
+  for(const slot of slots){
     const eq=profile.equipped[slot.key];
     const owned=profile.owned[slot.key];
-    html+=`<div class="slot-block">
+    s+=`<div class="slot-block">
       <div class="slot-title">${slot.name}</div>
       <div class="items-row">`;
     for(const id of owned){
@@ -2472,34 +2537,46 @@ function renderArmory(){
       if(!item) continue;
       const lvl=lvlOf(slot.key,id);
       const sel=id===eq?'sel':'';
-      html+=`<div class="item-card ${sel}" data-eq="${slot.key}" data-id="${id}">
+      s+=`<div class="item-card ${sel}" data-eq="${slot.key}" data-id="${id}">
         <img class="item-icon" src="${getItemIcon(slot.key,item)}" alt="">
         <div class="item-name">${item.name}</div>
         <div class="item-lvl ${lvl>=5?'max':''}">УРОВЕНЬ ${lvl}${lvl>=5?' · МАКС':''}</div>
       </div>`;
     }
-    html+=`</div>`;
+    s+=`</div>`;
 
     const item=slot.data.find(x=>x.id===eq);
     const lvl=lvlOf(slot.key,eq);
-    html+=`<div class="statline">${itemStatText(slot.key,item,lvl)}</div>`;
+    s+=`<div class="statline">${itemStatText(slot.key,item,lvl)}</div>`;
 
     if(lvl<5){
       const cost=upgradeCost(item,lvl);
-      html+=`<div class="upg-row">
+      s+=`<div class="upg-row">
         <button class="btn small" data-upg="${slot.key}" data-id="${eq}" ${profile.credits<cost?'disabled':''}>
           ⬆ УЛУЧШИТЬ · ${cost}💰
         </button>
-        <span class="statline">След. уровень: ${itemStatText(slot.key,item,lvl+1,true)}</span>
+        <span class="statline">След.: ${itemStatText(slot.key,item,lvl+1,true)}</span>
       </div>`;
     } else {
-      html+=`<div class="upg-row"><span class="owned-tag">✔ МАКСИМАЛЬНЫЙ УРОВЕНЬ</span></div>`;
+      s+=`<div class="upg-row"><span class="owned-tag">✔ МАКС. УРОВЕНЬ</span></div>`;
     }
-    html+=`</div>`;
+    s+=`</div>`;
   }
-  document.getElementById('panel-equip').innerHTML=html;
+  return s;
+}
 
-  // Превью бойца: перетаскивание мышью/пальцем
+function renderArmory(){
+  document.getElementById('credits').textContent=profile.credits;
+
+  document.getElementById('panel-equip').innerHTML=`<div class="garage-layout">
+    <div class="garage-col">${slotBlocksHtml(SLOTS.slice(0,3))}</div>
+    <div class="garage-center"><div class="sticky">
+      <canvas id="char-preview" width="280" height="280"></canvas>
+      <div id="char-hint">Потяните, чтобы повернуть бойца</div>
+    </div></div>
+    <div class="garage-col">${slotBlocksHtml(SLOTS.slice(3))}</div>
+  </div>`;
+
   const cp=document.getElementById('char-preview');
   if(cp){
     drawCharPreview(cp,charAngle);
