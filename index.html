@@ -47,7 +47,7 @@ canvas{display:block;position:absolute;inset:0;}
 .slot-title{font-size:12px;letter-spacing:2px;color:#ffb35c;font-weight:800;margin-bottom:10px;}
 .items-row{display:flex;gap:8px;flex-wrap:wrap;}
 .item-card{background:#151d27;border:2px solid #253140;border-radius:8px;padding:9px 12px;
-  cursor:pointer;transition:.13s;min-width:120px;flex:1 1 120px;}
+  cursor:pointer;transition:.13s;flex:0 0 auto;min-width:130px;max-width:170px;}
 .item-card:hover{border-color:#4a6a8f;}
 .item-card.sel{border-color:#ff8b2e;background:#221a10;box-shadow:0 0 14px rgba(255,140,30,.2);}
 .item-card.locked{opacity:.42;}
@@ -71,7 +71,7 @@ canvas{display:block;position:absolute;inset:0;}
 #minimap{width:100%;height:100%;}
 .item-icon{width:44px;height:44px;display:block;margin-bottom:6px;}
 .shop-item .it{width:44px;height:44px;display:block;margin-bottom:6px;}
-#char-preview{display:block;margin:0 auto 6px auto;width:min(280px,80vw);height:min(280px,80vw);
+#char-preview{position:static;inset:auto;display:block;margin:0 auto 6px auto;width:min(280px,80vw);height:min(280px,80vw);
   border:2px solid #253140;border-radius:12px;
   background:radial-gradient(circle at 50% 35%,#141a24,#0a0e14);cursor:grab;touch-action:none;}
 #char-hint{text-align:center;font-size:11px;color:#6c7a90;margin-bottom:14px;}
@@ -123,6 +123,20 @@ canvas{display:block;position:absolute;inset:0;}
 .mode-chip{background:#1a2330;border:1px solid #2c3a4c;color:#8a99ad;font-size:10.5px;font-weight:700;
   padding:4px 9px;border-radius:12px;cursor:pointer;letter-spacing:.5px;}
 .mode-chip.on{background:#3a2a14;border-color:#ff8b2e;color:#ffb35c;}
+
+@media (max-width:600px){
+  .panel{padding:10px;}
+  .maps-grid{padding:10px;gap:8px;}
+  .item-card{min-width:110px;max-width:150px;padding:7px 9px;}
+  .item-icon,.shop-item .it{width:36px;height:36px;}
+  .slot-block{padding:10px;}
+  .sb-inner{padding:10px;}
+  .sb-cols{flex-direction:column;}
+  .sb-row{grid-template-columns:minmax(0,1fr) 26px 26px 34px 42px;font-size:11.5px;}
+  #minimap-container{width:110px;height:110px;}
+  #killfeed{top:130px;font-size:11px;}
+  #random-settings{padding:12px;}
+}
 
 ::-webkit-scrollbar{width:8px;height:8px;}
 ::-webkit-scrollbar-thumb{background:#2a3646;border-radius:4px;}
