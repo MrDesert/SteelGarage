@@ -348,38 +348,39 @@ function playReload(){ playTone(300,.06,'square',.08); setTimeout(()=>playTone(4
 const R=(x,y,w,h)=>({x,y,w,h});
 
 const WEAPONS=[
- {id:'pistol', name:'Пистолет «Гром»',        price:0,    dmg:20, rpm:330, spread:.045, range:560,  mag:12, reload:1.25,bspeed:1000,pellets:1},
- {id:'smg',    name:'ПП «Оса»',                price:800,  dmg:13, rpm:800, spread:.085, range:480,  mag:32, reload:1.60,bspeed:950, pellets:1},
- {id:'shotgun',name:'Дробовик «Медведь»',      price:1400, dmg:11, rpm:80,  spread:.16,  range:340,  mag:6,  reload:2.40,bspeed:820, pellets:8},
- {id:'rifle',  name:'Автомат «Вихрь»',         price:1900, dmg:19, rpm:570, spread:.055, range:700,  mag:30, reload:1.90,bspeed:1150,pellets:1},
- {id:'burst',  name:'Винтовка «Тройка»',       price:2400, dmg:23, rpm:440, spread:.030, range:820,  mag:21, reload:2.00,bspeed:1250,pellets:1, burst:3},
- {id:'dmr',    name:'ДМР «Сокол»',             price:3000, dmg:42, rpm:185, spread:.020, range:1100, mag:10, reload:2.20,bspeed:1500,pellets:1},
- {id:'lmg',    name:'Пулемёт «Молот»',         price:3800, dmg:17, rpm:700, spread:.090, range:760,  mag:80, reload:3.60,bspeed:1100,pellets:1},
- {id:'sniper', name:'Снайперка «Каратель»',    price:4600, dmg:88, rpm:48,  spread:.008, range:1500, mag:5,  reload:2.80,bspeed:2000,pellets:1},
+ {id:'pistol', name:'Пистолет «Гром»',        price:0,    dmg:22, rpm:330, spread:.040, range:560,  mag:12, reload:1.25,bspeed:1000,pellets:1},
+ {id:'smg',    name:'ПП «Оса»',                price:800,  dmg:11, rpm:900, spread:.100, range:440,  mag:36, reload:1.60,bspeed:950, pellets:1},
+ {id:'shotgun',name:'Дробовик «Медведь»',      price:1400, dmg:10, rpm:85,  spread:.19,  range:320,  mag:6,  reload:2.40,bspeed:820, pellets:9},
+ {id:'rifle',  name:'Автомат «Вихрь»',         price:1900, dmg:18, rpm:570, spread:.060, range:680,  mag:30, reload:1.90,bspeed:1150,pellets:1},
+ {id:'burst',  name:'Винтовка «Тройка»',       price:2400, dmg:22, rpm:400, spread:.022, range:850,  mag:21, reload:2.00,bspeed:1250,pellets:1, burst:3},
+ {id:'dmr',    name:'ДМР «Сокол»',             price:3000, dmg:40, rpm:150, spread:.018, range:1150, mag:10, reload:2.20,bspeed:1500,pellets:1},
+ {id:'lmg',    name:'Пулемёт «Молот»',         price:3800, dmg:15, rpm:730, spread:.115, range:740,  mag:90, reload:3.80,bspeed:1100,pellets:1},
+ {id:'sniper', name:'Снайперка «Каратель»',    price:4600, dmg:80, rpm:38,  spread:.006, range:1500, mag:5,  reload:2.80,bspeed:2000,pellets:1},
 ];
+
 
 const ARMORS=[
  {id:'none',  name:'Без брони',            price:0,    hp:0,   dr:0,    speed:0},
- {id:'light', name:'Лёгкий бронежилет',    price:600,  hp:25,  dr:.06,  speed:0},
- {id:'combat',name:'Боевая броня',         price:1600, hp:55,  dr:.14,  speed:-.02},
- {id:'heavy', name:'Тяжёлая броня',        price:3200, hp:90,  dr:.24,  speed:-.06},
- {id:'exo',   name:'Экзоскелет «Титан»',   price:5600, hp:130, dr:.33,  speed:-.03},
+ {id:'light', name:'Лёгкий бронежилет',    price:600,  hp:30,  dr:.07,  speed:.02},
+ {id:'combat',name:'Боевая броня',         price:1600, hp:60,  dr:.15,  speed:-.03},
+ {id:'heavy', name:'Тяжёлая броня',        price:3200, hp:100, dr:.26,  speed:-.09},
+ {id:'exo',   name:'Экзоскелет «Титан»',   price:5600, hp:120, dr:.31,  speed:-.15},
 ];
 
 const HELMETS=[
  {id:'none',    name:'Без шлема',           price:0,    vision:0,   fov:0},
- {id:'basic',   name:'Каска',               price:400,  vision:40,  fov:6},
- {id:'tactical',name:'Тактический шлем',    price:1200, vision:90,  fov:12},
- {id:'recon',   name:'Шлем разведчика',     price:2600, vision:160, fov:20},
- {id:'predator',name:'Очки «Хищник»',       price:4800, vision:250, fov:30},
+ {id:'basic',   name:'Каска',               price:400,  vision:70,  fov:0},
+ {id:'tactical',name:'Тактический шлем',    price:1200, vision:40,  fov:30},
+ {id:'recon',   name:'Шлем разведчика',     price:2600, vision:170, fov:0},
+ {id:'predator',name:'Очки «Хищник»',       price:4800, vision:110, fov:45},
 ];
 
 const CAMOS=[
- {id:'none',   name:'Без камуфляжа', price:0,    stealth:1.00},
- {id:'urban',  name:'Городской',     price:500,  stealth:.90},
- {id:'digital',name:'Цифровой',      price:1300, stealth:.80},
- {id:'ghillie',name:'«Гилли»',       price:2800, stealth:.68},
- {id:'ghost',  name:'«Призрак»',     price:5200, stealth:.55},
+ {id:'none',   name:'Без камуфляжа', price:0,    stealth:1.00, speed:0},
+ {id:'urban',  name:'Городской',     price:500,  stealth:.92,  speed:0},
+ {id:'digital',name:'Цифровой',      price:1300, stealth:.84,  speed:.03},
+ {id:'ghillie',name:'«Гилли»',       price:2800, stealth:.66,  speed:-.07},
+ {id:'ghost',  name:'«Призрак»',     price:5200, stealth:.55,  speed:-.11},
 ];
 
 const ACCS=[
@@ -540,7 +541,7 @@ function calcStats(loadout, levels){
 
   const maxHp = 100 + A.hp*(1+.12*(la-1));
   const dr = Math.min(.62, A.dr+.02*(la-1));
-  const speed = 212*(1+(A.speed||0))*(1+(X.speed||0)*lm);
+  const speed = 212*(1+(A.speed||0))*(1+(C.speed||0))*(1+(X.speed||0)*lm);
   const visionR = 360 + H.vision*(1+.08*(lh-1)) + (X.vision||0)*lm;
   const fovDeg = 110 + H.fov + 2*(lh-1);
   const fov = fovDeg*Math.PI/180;
@@ -729,6 +730,7 @@ function startMatch(mapId,modeId){
     nextPickupT: 5,
     countdown: 3, lastCount: 4, goFlash: 0,
     deathCam: null,
+    hitMark: -99,
   };
 
   const numBots = map.w<2000?5 : map.w<2800?7 : 9;
@@ -1187,6 +1189,10 @@ function damageEntity(t,amount,ownerId){
 
   const pl=playerEnt();
   if(t.isPlayer||(pl&&ownerId===pl.id)) playHit();
+  if(pl&&ownerId===pl.id){
+    M.hitMark=M.t;
+    M.effects.push({type:'dmgnum',x:t.x+rand(-10,10),y:t.y-t.r-4,t:0,life:.8,txt:Math.round(realDmg)});
+  }
 
   if(ownerId){
     if(!t.damageDealt[ownerId]) t.damageDealt[ownerId]=0;
@@ -2006,6 +2012,13 @@ function drawEffects(){
       ctx.lineWidth=4*cam.zoom*(1-k*0.5);
       ctx.stroke();
       ctx.globalAlpha=1;
+    } else if(f.type==='dmgnum'){
+      ctx.globalAlpha=1-k;
+      ctx.font=`bold ${Math.round(13*cam.zoom)}px system-ui`;
+      ctx.textAlign='center';
+      ctx.fillStyle='#ffd47f';
+      ctx.fillText(f.txt,sx,sy-30*cam.zoom*k);
+      ctx.globalAlpha=1;
     }
   }
 }
@@ -2155,6 +2168,18 @@ function drawHUD(p){
     const rw=Math.min(200,W*0.3), rx=W-pad-rw, ry=H-pad-70;
     ctx.fillStyle='rgba(255,194,71,0.9)';
     ctx.fillRect(rx,ry,rw*(1-p.reloadT/p.wp.reload),4);
+  }
+
+    // Хитмаркер
+  if(M.t-M.hitMark<0.25){
+    const mx=isTouch?W/2:mouse.x, my=isTouch?H/2:mouse.y;
+    ctx.strokeStyle=`rgba(255,255,255,${1-(M.t-M.hitMark)/0.25})`;
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    for(const [sx2,sy2] of [[-1,-1],[1,-1],[-1,1],[1,1]]){
+      ctx.moveTo(mx+sx2*15,my+sy2*15); ctx.lineTo(mx+sx2*7,my+sy2*7);
+    }
+    ctx.stroke();
   }
 
   // Подсказки в CTF
@@ -2565,6 +2590,47 @@ function slotBlocksHtml(slots){
   return s;
 }
 
+function slotBlocksHtml(slots){
+  let s='';
+  for(const slot of slots){
+    const eq=profile.equipped[slot.key];
+    const owned=profile.owned[slot.key];
+    s+=`<div class="slot-block">
+      <div class="slot-title">${slot.name}</div>
+      <div class="items-row">`;
+    for(const id of owned){
+      const item=slot.data.find(x=>x.id===id);
+      if(!item) continue;
+      const lvl=lvlOf(slot.key,id);
+      const sel=id===eq?'sel':'';
+      s+=`<div class="item-card ${sel}" data-eq="${slot.key}" data-id="${id}">
+        <img class="item-icon" src="${getItemIcon(slot.key,item)}" alt="">
+        <div class="item-name">${item.name}</div>
+        <div class="item-lvl ${lvl>=5?'max':''}">УРОВЕНЬ ${lvl}${lvl>=5?' · МАКС':''}</div>
+      </div>`;
+    }
+    s+=`</div>`;
+
+    const item=slot.data.find(x=>x.id===eq);
+    const lvl=lvlOf(slot.key,eq);
+    s+=`<div class="statline">${itemStatText(slot.key,item,lvl)}</div>`;
+
+    if(lvl<5){
+      const cost=upgradeCost(item,lvl);
+      s+=`<div class="upg-row">
+        <button class="btn small" data-upg="${slot.key}" data-id="${eq}" ${profile.credits<cost?'disabled':''}>
+          ⬆ УЛУЧШИТЬ · ${cost}💰
+        </button>
+        <span class="statline">След.: ${itemStatText(slot.key,item,lvl+1,true)}</span>
+      </div>`;
+    } else {
+      s+=`<div class="upg-row"><span class="owned-tag">✔ МАКС. УРОВЕНЬ</span></div>`;
+    }
+    s+=`</div>`;
+  }
+  return s;
+}
+
 function renderArmory(){
   document.getElementById('credits').textContent=profile.credits;
 
@@ -2617,7 +2683,7 @@ function itemDesc(slot,item){
   if(slot==='weapon') return `Урон ${item.dmg} · ${item.rpm} выстр/мин · маг ${item.mag}`;
   if(slot==='armor')  return `+${item.hp} HP · −${Math.round(item.dr*100)}% урона${item.speed?` · скорость ${item.speed>0?'+':''}${Math.round(item.speed*100)}%`:''}`;
   if(slot==='helmet') return `+${item.vision} к обзору · +${item.fov}° к углу зрения`;
-  if(slot==='camo')   return `Вас замечают на ${Math.round((1-item.stealth)*100)}% ближе`;
+  if(slot==='camo')   return `Вас замечают на ${Math.round((1-item.stealth)*100)}% ближе${item.speed?` · скорость ${item.speed>0?'+':''}${Math.round(item.speed*100)}%`:''}`;
   if(slot==='acc'){
     const parts=[];
     if(item.speed) parts.push(`скорость +${Math.round(item.speed*100)}%`);
@@ -2646,7 +2712,7 @@ function itemStatText(slot,item,lvl,short){
     return `Обзор +${Math.round(item.vision*(1+.08*(lvl-1)))} · Угол +${item.fov+2*(lvl-1)}°`;
   }
   if(slot==='camo'){
-    return `Заметность −${Math.round((1-clamp(item.stealth*(1-.05*(lvl-1)),.3,1.2))*100)}%`;
+    return `Заметность −${Math.round((1-clamp(item.stealth*(1-.05*(lvl-1)),.3,1.2))*100)}%${item.speed?` · скорость ${item.speed>0?'+':''}${Math.round(item.speed*(1-.02*(lvl-1))*100)}%`:''}`;
   }
   if(slot==='acc'){
     const lm=1+.15*(lvl-1);
